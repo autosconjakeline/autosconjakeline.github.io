@@ -65,7 +65,7 @@ function hoja(n){
     dato.append(el("span","",lista.length?lista.length+(lista.length===1?" vehículo":" vehículos"):"Sin resultados"),el("span","","Desliza ›"));
     base.append(t,dato);p.append(arriba,base);return p}
   const v=lista[n-1],p=el("section","hoja"),f=el("div","foto"),d=el("div","info"),dl=el("dl");
-  if(v.foto){const img=el("img");img.alt=v.marca+" "+v.linea;img.draggable=false;img.onerror=()=>sinFoto(f);img.dataset.src=v.foto;f.append(img)}else sinFoto(f);
+  if(v.foto){const img=el("img");img.alt=v.marca+" "+v.linea;img.draggable=false;img.onerror=()=>sinFoto(f);img.dataset.src=v.mini||v.foto;f.append(img)}else sinFoto(f);
   [["Año",v.anio],["Kilometraje",v.km.toLocaleString("es-CO")+" km"],["Transmisión",v.caja],["Combustible",v.combustible],["Tipo",v.tipo]].forEach(([a,b])=>{if(b){const x=el("div");x.append(el("dt","",a),el("dd","",b));dl.append(x)}});
   d.append(el("h2","",v.marca+" "+v.linea),el("p","ver",v.version),el("p","precio","$ "+v.precio.toLocaleString("es-CO")),dl);
   if(WHATSAPP){const wa=el("a","wa");wa.target="_blank";wa.rel="noopener";
@@ -75,7 +75,7 @@ function hoja(n){
   p.append(f,d);
   const w=el("div","pagina"),a=el("div","agua");for(let k=0;k<4;k++)a.append(el("span","",NOMBRE+" · Asesora"));w.append(p,a);return w}
 let libro=null;
-function fotos(){const h=document.querySelectorAll("#revista .pg");for(let k=Math.max(0,i-2);k<=Math.min(h.length-1,i+3);k++){const im=h[k].querySelector("img[data-src]");if(im){im.src=im.dataset.src;im.removeAttribute("data-src")}}}
+function fotos(){const h=document.querySelectorAll("#revista .pg");for(let k=Math.max(0,i-3);k<=Math.min(h.length-1,i+5);k++){const im=h[k].querySelector("img[data-src]");if(im){im.src=im.dataset.src;im.removeAttribute("data-src");im.decode().catch(()=>{})}}}
 function contador(){$("num").textContent=i?i+" de "+lista.length:"Portada";$("ant").disabled=$("inicio").disabled=i===0;$("sig").disabled=i===lista.length;fotos()}
 function armar(){const m=$("revista");if(libro){libro.destroy();libro=null}
   const caja=el("div","libro");m.replaceChildren(caja);i=0;
@@ -89,7 +89,7 @@ function filtrar(){const m=$("marca").value,t=$("tipo").value,[a,b]=($("precio")
 function opciones(id,campo,titulo){const s=$(id),actual=s.value;s.replaceChildren(new Option(titulo,""));
   [...new Set(todos.map(v=>v[campo]))].filter(Boolean).sort().forEach(x=>s.add(new Option(x,x)));s.value=actual;if(s.selectedIndex<0)s.value=""}
 async function cargar(){
-  try{const r=await fetch("data.json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json();todos=d.carros;fecha=d.actualizado;
+  try{const r=await fetch("data.json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json(),mini=await fetch("mini.json?t="+Date.now()).then(x=>x.ok?x.json():{}).catch(()=>({}));todos=d.carros.map(v=>({...v,mini:mini[v.ref]}));fecha=d.actualizado;
     opciones("marca","marca","Marca");opciones("tipo","tipo","Tipo");filtrar();
     const n=lista.findIndex(v=>String(v.ref)===new URLSearchParams(location.search).get("ref"));if(n>=0){libro.turnToPage(n+1);i=n+1;contador()}}
   catch(e){$("revista").replaceChildren(el("section","hoja portada","No fue posible cargar el catálogo. Intenta de nuevo."))}}
