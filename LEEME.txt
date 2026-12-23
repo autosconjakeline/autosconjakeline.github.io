@@ -1,0 +1,8 @@
+Catálogo de Jakeline Villegas
+
+Publicación en GitHub Pages
+1. Subir estos archivos (incluida la carpeta .github) a un repositorio, rama main.
+2. En Settings > Pages, en "Source", elegir "GitHub Actions".
+3. En la pestaña Actions, ejecutar "Actualizar catalogo".
+
+Para cambiar las marcas excluidas, editar EXCLUIR_MARCAS en actualizar.py.

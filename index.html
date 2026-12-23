@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="format-detection" content="telephone=no">
+<title>Catálogo de vehículos · Jakeline Villegas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#14161a;color:#1b1d21;height:100dvh;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+header{display:flex;gap:6px;padding:8px;max-width:520px;width:100%;margin:0 auto}
+select{flex:1;min-width:0;padding:10px 4px;border:0;border-radius:8px;background:#fff;font-size:14px}
+main{flex:1;min-height:0;position:relative;max-width:520px;width:100%;margin:0 auto;perspective:1600px;padding:0 8px;touch-action:pan-y}
+.hoja{position:absolute;inset:0 8px;background:#fbfaf7;border-radius:10px;overflow:auto;display:flex;flex-direction:column;transform-origin:left center;backface-visibility:hidden}
+.sale{animation:sale .5s ease-in forwards;z-index:2}.entra{animation:entra .5s ease-out;z-index:2}
+@keyframes sale{to{transform:rotateY(-105deg)}}@keyframes entra{from{transform:rotateY(-105deg)}}
+.foto{aspect-ratio:4/3;max-height:46%;width:100%;flex:none;background:#e6e4de;display:grid;place-items:center;color:#777;font-size:15px}
+.foto img{width:100%;height:100%;object-fit:contain;min-height:0}.foto{overflow:hidden;grid-template:100%/100%}
+.foto span{place-self:center}
+.info{padding:14px 18px}
+h2{font-size:22px;line-height:1.15}.ver{color:#666;font-size:13px;margin-top:4px}
+.precio{font-size:26px;font-weight:800;margin:10px 0}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dt{font-size:11px;text-transform:uppercase;color:#888}dd{font-size:15px;font-weight:600}
+.ref{margin-top:12px;border-top:1px solid #ddd;padding-top:10px;font-size:15px}
+@font-face{font-family:Mont;src:url(montserrat-latin-300-normal.woff2);font-weight:300}@font-face{font-family:Mont;src:url(montserrat-latin-800-normal.woff2);font-weight:800}
+.portada{background:#050b1d url(portada.jpg) center bottom/cover;color:#fff;font-family:Mont,system-ui,sans-serif;overflow:hidden;container-type:size;justify-content:space-between}
+.cab{display:flex;align-items:center;gap:10px;margin:18px 20px 0;font-weight:800;font-size:10px;letter-spacing:.3em;text-transform:uppercase}
+.cab span:first-child{background:#0076FD;padding:6px 10px;border-radius:3px}.cab span:last-child{margin-left:auto;color:#00B694}
+.portada h1{padding:2.5cqh 20px 0;text-transform:uppercase;text-align:center;line-height:1}
+.portada h1 i{display:block;font-style:normal;font-weight:800;font-size:min(14.2cqw,9cqh);letter-spacing:-.01em}
+.portada h1 b{display:block;font-weight:300;font-size:min(9cqw,5.6cqh);letter-spacing:.42em;margin-right:-.42em;margin-top:6px}
+.barra{width:110px;height:4px;margin:1.8cqh auto 0;background:linear-gradient(90deg,#0076FD 50%,#00B694 50%)}
+.base{margin-top:auto;padding:8cqh 20px 2.4cqh;background:linear-gradient(transparent,#050b1de6 55%);text-align:center}
+.titular{font-weight:800;font-size:min(6cqw,3.4cqh);text-transform:uppercase;letter-spacing:.04em}.titular em{font-style:normal;color:#00B694}
+.dato{display:flex;justify-content:space-between;gap:10px;margin-top:1.6cqh;padding-top:1.4cqh;border-top:2px solid #0076FD;font-weight:800;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+.agua{position:absolute;inset:0;pointer-events:none;z-index:3;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;border-radius:10px}
+.agua span{transform:rotate(-28deg);white-space:nowrap;font:600 15px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a6436;opacity:.16}
+.pagina{position:absolute;inset:0 8px;transform-origin:left center;backface-visibility:hidden}.pagina>.hoja{inset:0}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;color:#ccc;font-size:13px;max-width:520px;width:100%;margin:0 auto}
+button{border:0;border-radius:8px;padding:10px 18px;font-size:15px;background:#fff}button:disabled{opacity:.3}
+</style></head><body>
+<header>
+<select id="marca" aria-label="Marca"></select>
+<select id="precio" aria-label="Precio">
+<option value="">Todo precio</option><option value="0-60">Menos de $60 M</option><option value="60-80">$60 a menos de $80 M</option><option value="80-100">$80 a menos de $100 M</option><option value="100-130">$100 a menos de $130 M</option><option value="130-99999">$130 M o más</option></select>
+<select id="tipo" aria-label="Tipo"></select>
+</header>
+<main id="revista"></main>
+<footer><button id="ant">‹ Anterior</button><span id="num"></span><button id="sig">Siguiente ›</button></footer>
+<script>
+const $=id=>document.getElementById(id), NOMBRE="Jakeline Villegas";
+let todos=[],lista=[],i=0,fecha="";
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function sinFoto(c){c.replaceChildren(el("span","","Foto próximamente"))}
+function hoja(n){
+  if(n===0){const p=el("section","hoja portada"),arriba=el("div"),cab=el("div","cab"),h=el("h1"),base=el("div","base"),dato=el("div","dato"),t=el("p","titular","Tu próximo carro ");
+    const [nom,ape]=NOMBRE.split(" "),mes=new Date().toLocaleDateString("es-CO",{month:"long",year:"numeric"}).replace(" de "," ");
+    cab.append(el("span","","Catálogo"),el("span","",mes));h.append(el("i","",nom),el("b","",ape));arriba.append(cab,h,el("div","barra"));
+    t.append(el("em","","está aquí"));
+    dato.append(el("span","",lista.length?lista.length+(lista.length===1?" vehículo":" vehículos"):"Sin resultados"),el("span","","Desliza ›"));
+    base.append(t,dato);p.append(arriba,base);return p}
+  const v=lista[n-1],p=el("section","hoja"),f=el("div","foto"),d=el("div","info"),dl=el("dl");
+  if(v.foto){const img=el("img");img.alt=v.marca+" "+v.linea;img.draggable=false;img.onerror=()=>sinFoto(f);img.src=v.foto;f.append(img)}else sinFoto(f);
+  [["Año",v.anio],["Kilometraje",v.km.toLocaleString("es-CO")+" km"],["Transmisión",v.caja],["Combustible",v.combustible],["Tipo",v.tipo],["Sede",v.sede]].forEach(([a,b])=>{if(b){const x=el("div");x.append(el("dt","",a),el("dd","",b));dl.append(x)}});
+  const r=el("p","ref","Si te interesa, dime la ");r.append(el("strong","","Ref. "+v.ref));
+  d.append(el("h2","",v.marca+" "+v.linea),el("p","ver",v.version),el("p","precio","$ "+v.precio.toLocaleString("es-CO")),dl,r);
+  p.append(f,d);
+  const w=el("div","pagina"),a=el("div","agua");for(let k=0;k<4;k++)a.append(el("span","",NOMBRE+" · Asesora"));w.append(p,a);return w}
+function contador(){$("num").textContent=i?i+" de "+lista.length:"Portada";$("ant").disabled=i===0;$("sig").disabled=i===lista.length}
+function ir(paso){const n=i+paso;if(n<0||n>lista.length)return;
+  const m=$("revista");[...m.children].slice(0,-1).forEach(x=>x.remove());const vieja=m.lastElementChild;i=n;
+  if(paso>0){m.prepend(hoja(i));vieja.classList.add("sale");vieja.onanimationend=()=>vieja.remove()}
+  else{const nueva=hoja(i);nueva.classList.add("entra");nueva.onanimationend=()=>{vieja.remove();nueva.classList.remove("entra")};m.append(nueva)}
+  contador()}
+function filtrar(){const m=$("marca").value,t=$("tipo").value,[a,b]=($("precio").value||"0-99999").split("-").map(x=>x*1e6);
+  lista=todos.filter(v=>(!m||v.marca===m)&&(!t||v.tipo===t)&&v.precio>=a&&v.precio<b);i=0;$("revista").replaceChildren(hoja(0));contador()}
+function opciones(id,campo,titulo){const s=$(id),actual=s.value;s.replaceChildren(new Option(titulo,""));
+  [...new Set(todos.map(v=>v[campo]))].filter(Boolean).sort().forEach(x=>s.add(new Option(x,x)));s.value=actual;if(s.selectedIndex<0)s.value=""}
+async function cargar(){
+  try{const r=await fetch("data.json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json();todos=d.carros;fecha=d.actualizado;
+    opciones("marca","marca","Marca");opciones("tipo","tipo","Tipo");filtrar()}
+  catch(e){$("revista").replaceChildren(el("section","hoja portada","No fue posible cargar el catálogo. Intenta de nuevo."))}}
+["marca","precio","tipo"].forEach(id=>$(id).onchange=filtrar);
+$("sig").onclick=()=>ir(1);$("ant").onclick=()=>ir(-1);
+let x0=null,y0;const m=$("revista");
+m.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+m.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))ir(dx<0?1:-1)};
+onkeydown=e=>{if(e.key==="ArrowRight")ir(1);if(e.key==="ArrowLeft")ir(-1)};
+oncontextmenu=e=>e.preventDefault();
+cargar();
+</script></body></html>
