@@ -2,7 +2,7 @@
 import json, re, sys, time, urllib.request, datetime
 
 BASE = "https://usados.casatoro.com"
-EXCLUIR_MARCAS = {"AUDI", "BMW", "MERCEDES BENZ"}  # carros premium
+EXCLUIR_MARCAS = {"AUDI", "BMW", "MERCEDES BENZ", "BYD"}  # carros premium
 
 def pagina(n):
     req = urllib.request.Request(f"{BASE}/catalogo?page={n}", headers={"User-Agent": "Mozilla/5.0 (catalogo)"})
